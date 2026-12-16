@@ -1,29 +1,29 @@
 # Pokédex
 
-Aplicação web para cadastrar, consultar, atualizar e excluir Pokémon. O back-end é uma API REST em **Spring Boot** e o front-end é feito com **HTML, CSS e JavaScript puro**, em uma pasta separada (`front-end/`) que consome a API.
+Web application to create, view, update, and delete Pokémon. The back-end is a **Spring Boot** REST API and the front-end is built with **plain HTML, CSS, and JavaScript** in a separate folder (`front-end/`) that consumes the API.
 
-## Funcionalidades
+## Features
 
-- Listar todos os Pokémon cadastrados
-- Cadastrar um novo Pokémon
-- Buscar um Pokémon pelo ID
-- Atualizar os dados de um Pokémon
-- Excluir um Pokémon
-- Documentação interativa da API com Swagger
+- List all registered Pokémon
+- Register a new Pokémon
+- Find a Pokémon by ID
+- Update a Pokémon's details
+- Delete a Pokémon
+- Interactive API documentation with Swagger
 
-## Tecnologias
+## Technologies
 
-| Camada | Tecnologia |
+| Layer | Technology |
 |---|---|
-| Linguagem | Java 21 |
+| Language | Java 21 |
 | Framework | Spring Boot 4.1.1 (Spring Web, Spring Data JPA, Validation) |
-| Banco de dados | H2 (em arquivo) |
-| Documentação | springdoc-openapi (Swagger UI) |
-| Front-end | HTML, CSS e JavaScript |
-| Build | Maven (Maven Wrapper incluído) |
+| Database | H2 (file-based) |
+| Documentation | springdoc-openapi (Swagger UI) |
+| Front-end | HTML, CSS, and JavaScript |
+| Build | Maven (Maven Wrapper included) |
 | Container | Docker |
 
-## Estrutura do projeto
+## Project Structure
 
 ```
 pokedex/
@@ -32,72 +32,72 @@ pokedex/
 ├── front-end/              # Front-end (index.html, script.js, style.css)
 └── src/main/
     ├── java/com/br/pokedex/
-    │   ├── controller/     # Endpoints REST
-    │   ├── service/        # Regras de negócio
-    │   ├── repository/     # Acesso ao banco (Spring Data JPA)
-    │   ├── mapper/         # Conversão entre entidade e DTO
-    │   ├── dto/            # Objetos de entrada e saída da API
-    │   └── model/          # Entidade Pokemon
+    │   ├── controller/     # REST endpoints
+    │   ├── service/        # Business logic
+    │   ├── repository/     # Database access (Spring Data JPA)
+    │   ├── mapper/         # Entity-to-DTO conversion
+    │   ├── dto/            # API input and output objects
+    │   └── model/          # Pokemon entity
     └── resources/
         ├── application.properties
-        └── data.sql        # Pokémon de exemplo
+        └── data.sql        # Sample Pokémon
 ```
 
-## Como rodar localmente
+## Running Locally
 
-**Pré-requisitos:** Java 21 instalado. O Maven não precisa estar instalado, pois o projeto inclui o Maven Wrapper.
+**Prerequisites:** Java 21 installed. Maven does not need to be installed separately, as the project includes the Maven Wrapper.
 
 ### 1. Back-end (API)
 
 ```bash
-# Clone o repositório
+# Clone the repository
 git clone https://github.com/arthurSchgg/pokedex.git
 cd pokedex
 
-# Rode a aplicação
+# Run the application
 ./mvnw spring-boot:run        # Linux / macOS
 mvnw.cmd spring-boot:run      # Windows
 ```
 
-| O quê | Endereço |
+| What | URL |
 |---|---|
 | Swagger UI | http://localhost:8181/swagger-ui.html |
 | API | http://localhost:8181/v1/pokedex/listar |
 
 ### 2. Front-end
 
-Com a API rodando, abra o arquivo `front-end/index.html` no navegador. Se preferir, use a extensão **Live Server** do VS Code.
+With the API running, open `front-end/index.html` in your browser. If you prefer, use the **Live Server** extension in VS Code.
 
-> O front-end chama a API em `http://localhost:8181`, então o back-end precisa estar rodando na porta `8181`.
+> The front-end calls the API at `http://localhost:8181`, so the back-end must be running on port `8181`.
 
-### Rodando com Docker (opcional)
+### Running with Docker (optional)
 
 ```bash
 docker build -t pokedex .
 docker run -p 8181:8181 pokedex
 ```
 
-### Variáveis de ambiente
+### Environment Variables
 
-| Variável | Padrão | Descrição |
+| Variable | Default | Description |
 |---|---|---|
-| `PORT` | `8181` | Porta do servidor |
-| `H2_CONSOLE` | `false` | Use `true` para habilitar o console do H2 em `/h2-console` |
-| `SQL_INIT` | `never` | Use `always` para carregar os Pokémon de exemplo do `data.sql` na inicialização |
+| `PORT` | `8181` | Server port |
+| `H2_CONSOLE` | `false` | Set to `true` to enable the H2 console at `/h2-console` |
+| `SQL_INIT` | `never` | Set to `always` to load sample Pokémon from `data.sql` on startup |
 
-## Endpoints da API
+## API Endpoints
 
 Base: `/v1/pokedex`
 
-| Método | Rota | Descrição | Resposta |
+| Method | Route | Description | Response |
 |---|---|---|---|
-| `GET` | `/listar` | Lista todos os Pokémon | `200` |
-| `POST` | `/cadastrar` | Cadastra um Pokémon | `201` |
-| `GET` | `/{id}` | Busca um Pokémon pelo ID | `200` |
-| `PUT` | `/{id}` | Atualiza um Pokémon | `200` |
-| `DELETE` | `/{id}` | Exclui um Pokémon | `204` |
+| `GET` | `/listar` | Lists all Pokémon | `200` |
+| `POST` | `/cadastrar` | Registers a Pokémon | `201` |
+| `GET` | `/{id}` | Finds a Pokémon by ID | `200` |
+| `PUT` | `/{id}` | Updates a Pokémon | `200` |
+| `DELETE` | `/{id}` | Deletes a Pokémon | `204` |
 
-### Exemplo de corpo (POST e PUT)
+### Request Body Example (POST and PUT)
 
 ```json
 {
@@ -112,36 +112,36 @@ Base: `/v1/pokedex`
 }
 ```
 
-| Campo | Tipo | Observação |
+| Field | Type | Note |
 |---|---|---|
-| `nome` | texto | Nome do Pokémon |
-| `tipo1` | texto | Tipo primário |
-| `tipo2` | texto | Tipo secundário (opcional) |
-| `hp`, `ataque`, `defesa`, `velocidade` | número | Atributos do Pokémon |
-| `imagemUrl` | texto | Link da imagem (veja a seção abaixo) |
+| `nome` | string | Pokémon name |
+| `tipo1` | string | Primary type |
+| `tipo2` | string | Secondary type (optional) |
+| `hp`, `ataque`, `defesa`, `velocidade` | number | Pokémon stats |
+| `imagemUrl` | string | Image URL (see section below) |
 
 ---
 
-## 🖼️ Como pegar a URL da imagem de um Pokémon
+## 🖼️ How to Get a Pokémon Image URL
 
-Ao cadastrar um Pokémon, o campo **URL da imagem** aceita qualquer link direto para uma imagem. Uma ótima fonte são os sprites do projeto **[PokeAPI/sprites](https://github.com/PokeAPI/sprites)**, um repositório público com as imagens de todos os Pokémon.
+When registering a Pokémon, the **Image URL** field accepts any direct link to an image. A great source is the sprites from **[PokeAPI/sprites](https://github.com/PokeAPI/sprites)**, a public repository with images of all Pokémon.
 
-### Passo a passo
+### Step by step
 
-1. Descubra o **número do Pokémon na Pokédex nacional** (Bulbasaur é 1, Charizard é 6, Pikachu é 25 e assim por diante).
-2. Monte a URL usando esse número no lugar de `{numero}`:
+1. Find the **National Pokédex number** of the Pokémon (Bulbasaur is 1, Charizard is 6, Pikachu is 25, and so on).
+2. Build the URL using that number in place of `{number}`:
 
 ```
-https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{numero}.png
+https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{number}.png
 ```
 
-3. Cole o link no campo **URL da imagem** do formulário.
+3. Paste the link into the **Image URL** field in the form.
 
-Para conferir se o link está certo, abra-o no navegador: a imagem do Pokémon deve aparecer sozinha na tela.
+To verify the link works, open it in your browser: the Pokémon image should appear on screen by itself.
 
-### Exemplos
+### Examples
 
-| Pokémon | Nº | URL |
+| Pokémon | No. | URL |
 |---|---|---|
 | Bulbasaur | 1 | `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png` |
 | Charizard | 6 | `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png` |
@@ -149,23 +149,23 @@ Para conferir se o link está certo, abra-o no navegador: a imagem do Pokémon d
 | Pikachu | 25 | `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png` |
 | Gengar | 94 | `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png` |
 
-### Outros estilos de imagem
+### Other image styles
 
-Navegando pelo [repositório](https://github.com/PokeAPI/sprites), na pasta `sprites/pokemon/`, você encontra outros estilos além da arte oficial. Por exemplo, o sprite em pixel art fica em:
+By browsing the [repository](https://github.com/PokeAPI/sprites) under `sprites/pokemon/`, you can find other styles besides official artwork. For example, the pixel-art sprite is at:
 
 ```
-https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{numero}.png
+https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{number}.png
 ```
 
-Você também pode abrir qualquer imagem no GitHub, clicar com o botão direito sobre ela e escolher **Copiar endereço da imagem**.
+You can also open any image on GitHub, right-click it, and choose **Copy image address**.
 
-## Banco de dados
+## Database
 
-O projeto usa o **H2 em arquivo** (`./data/pokedex`), criado automaticamente na primeira execução. Localmente, os dados persistem entre os reinícios.
+The project uses **file-based H2** (`./data/pokedex`), automatically created on first run. Locally, data persists across restarts.
 
-Em plataformas de deploy com sistema de arquivos temporário (como o plano gratuito do Render), os dados podem ser perdidos a cada novo deploy ou reinício. Para guardar dados de forma permanente, seria necessário trocar o H2 por um banco externo (por exemplo, PostgreSQL) e ajustar as propriedades `spring.datasource.*`.
+On deployment platforms with ephemeral filesystems (such as Render's free tier), data may be lost on each new deploy or restart. To store data permanently, you would need to replace H2 with an external database (e.g., PostgreSQL) and update the `spring.datasource.*` properties.
 
-## Créditos
+## Credits
 
-- Imagens: [PokeAPI/sprites](https://github.com/PokeAPI/sprites)
-- Desenvolvido por [@arthurSchgg](https://github.com/arthurSchgg)
+- Images: [PokeAPI/sprites](https://github.com/PokeAPI/sprites)
+- Developed by [@arthurSchgg](https://github.com/arthurSchgg)
