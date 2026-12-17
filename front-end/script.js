@@ -1,5 +1,5 @@
 const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
-const API_URL = isLocal ? "http://localhost:8181/v1/pokedex" : "/v1/pokedex";
+const API_URL = isLocal ? "http://localhost:8181/v1/pokedex" : "https://pokedex-backend-mv96.onrender.com/v1/pokedex";
 
 // Dados cadastrados por visitantes nunca devem ser interpretados como HTML.
 function escapeHTML(value) {
@@ -19,6 +19,8 @@ function safeImageUrl(value) {
 
 //Lista os pokemons
 async function carregarPokemon() {
+    const status = document.getElementById("container-pokemon");
+    status.textContent = "Carregando Pokémons... O servidor pode demorar na primeira visita.";
     try {
         const resposta = await fetch(`${API_URL}/listar`);
 
@@ -56,6 +58,7 @@ async function carregarPokemon() {
 
     } catch (erro) {
         console.error("Erro ao buscar pokémons na linha do fetch:", erro);
+        status.textContent = "Não foi possível carregar os Pokémons. Tente recarregar a página.";
     }
 }
 
