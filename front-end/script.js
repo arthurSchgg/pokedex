@@ -1,4 +1,21 @@
-const API_URL = "http://localhost:8181/v1/pokedex";
+const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+const API_URL = isLocal ? "http://localhost:8181/v1/pokedex" : "/v1/pokedex";
+
+// Dados cadastrados por visitantes nunca devem ser interpretados como HTML.
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+}
+
+function safeImageUrl(value) {
+    try {
+        const url = new URL(value);
+        return ['https:', 'http:'].includes(url.protocol) ? escapeHTML(url.href) : "";
+    } catch {
+        return "";
+    }
+}
 
 //Lista os pokemons
 async function carregarPokemon() {
@@ -14,6 +31,7 @@ async function carregarPokemon() {
         console.log("Pokémons carregados:", pokemons);
 
         const container = document.getElementById("container-pokemon");
+        container.replaceChildren();
 
         pokemons.forEach(pokemon => {
 
@@ -22,13 +40,13 @@ async function carregarPokemon() {
             card.innerHTML = `
                 <p class="pokemon-id">#${String(pokemon.id).padStart(2, "0")}</p>
 
-                <img src="${pokemon.imagemUrl}" alt="${pokemon.nome}">
+                <img src="${safeImageUrl(pokemon.imagemUrl)}" alt="${escapeHTML(pokemon.nome)}">
 
-                <h2>${pokemon.nome}</h2>
+                <h2>${escapeHTML(pokemon.nome)}</h2>
 
                 <div class="pokemon-tipos">
-                    <span>${pokemon.tipo1}</span>
-                    ${pokemon.tipo2 ? `<span> / ${pokemon.tipo2}</span>` : ""}
+                    <span>${escapeHTML(pokemon.tipo1)}</span>
+                    ${pokemon.tipo2 ? `<span> / ${escapeHTML(pokemon.tipo2)}</span>` : ""}
                 </div>
             
             `;
@@ -72,7 +90,7 @@ formulario.addEventListener("submit", async (event) => {
 
     try {
         const resposta = await fetch(
-            "http://localhost:8181/v1/pokedex/cadastrar",
+            `${API_URL}/cadastrar`,
             {
                 method: "POST",
 
@@ -95,6 +113,7 @@ formulario.addEventListener("submit", async (event) => {
         alert("Pokémon cadastrado com sucesso!");
 
         formulario.reset();
+        await carregarPokemon();
     } catch (erro) {
         console.error("Erro: ", erro);
 
@@ -139,15 +158,15 @@ botaoBuscar.addEventListener("click", async () => {
                 </p>
 
                 <img
-                    src="${pokemon.imagemUrl}"
-                    alt="${pokemon.nome}"
+                    src="${safeImageUrl(pokemon.imagemUrl)}"
+                    alt="${escapeHTML(pokemon.nome)}"
                 >
 
-                <h2>${pokemon.nome}</h2>
+                <h2>${escapeHTML(pokemon.nome)}</h2>
 
                 <p>
                     <strong>Tipo 1:</strong>
-                    ${pokemon.tipo1}
+                    ${escapeHTML(pokemon.tipo1)}
                 </p>
 
                 ${
@@ -155,7 +174,7 @@ botaoBuscar.addEventListener("click", async () => {
                         ? `
                             <p>
                                 <strong>Tipo 2:</strong>
-                                ${pokemon.tipo2}
+                                ${escapeHTML(pokemon.tipo2)}
                             </p>
                         `
                         : ""
@@ -163,27 +182,27 @@ botaoBuscar.addEventListener("click", async () => {
 
                 <p>
                     <strong>HP:</strong>
-                    ${pokemon.hp}
+                    ${escapeHTML(pokemon.hp)}
                 </p>
 
                 <p>
                     <strong>Ataque:</strong>
-                    ${pokemon.ataque}
+                    ${escapeHTML(pokemon.ataque)}
                 </p>
 
                 <p>
                     <strong>Defesa:</strong>
-                    ${pokemon.defesa}
+                    ${escapeHTML(pokemon.defesa)}
                 </p>
 
                 <p>
                     <strong>Velocidade:</strong>
-                    ${pokemon.velocidade}
+                    ${escapeHTML(pokemon.velocidade)}
                 </p>
 
                 <button
                     class="btn-deletar"
-                    onclick="deletarPokemon(${pokemon.id})"
+                    onclick="deletarPokemon(${Number(pokemon.id)})"
                 >
                     Deletar Pokémon
                 </button>
@@ -265,6 +284,7 @@ formularioUpdate.addEventListener("submit", async (event) => {
         alert("Pokémon atualizado com sucesso!");
 
         formularioUpdate.reset();
+        await carregarPokemon();
 
     } catch (erro) {
 
